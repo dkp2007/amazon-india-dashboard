@@ -1,0 +1,13 @@
+{
+  "name": "amazon-india-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained Amazon India sales dashboard, built from data/Amazon_Sales_Data_India.xlsx",
+  "scripts": {
+    "import": "node src/import-xlsx.js",
+    "build": "node src/import-xlsx.js && node src/build.js"
+  },
+  "devDependencies": {
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon India Dashboard</title>
+<style>
+:root{
+  --blue:#1537FF; --blue-2:#2B4BFF; --navy:#0B1638; --ink:#1B2947; --muted:#5A6785;
+  --line:#E3E8F2; --bg:#F5F7FB; --card:#FFFFFF; --orange:#FF9900;
+  --delivered:#16A34A; --shipped:#2563EB; --returned:#F59E0B; --cancelled:#DC2626;
+  --c1:#1537FF; --c2:#8B5CF6; --c3:#0891B2; --c4:#DB2777; --c5:#059669;
+  --shadow:0 1px 2px rgba(11,22,56,.06), 0 6px 18px rgba(11,22,56,.05);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--navy);
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  font-size:13px; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  overflow-x:hidden;
+}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px 28px}
+
+/* ---------- header ---------- */
+.topbar{position:relative;background:#fff;border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:16px 20px 14px;display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.brandblock{min-width:260px;flex:1 1 320px;display:flex;align-items:center;gap:14px}
+.brandtext{min-width:0}
+.logo{height:42px;width:auto;display:block;background:#fff;border-radius:8px;padding:3px;flex:none}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--blue);margin:0 0 4px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#22D3EE,#8B5CF6)}
+h1{font-size:25px;line-height:1.15;margin:0;letter-spacing:-.4px;font-weight:800}
+h1 .amz{color:var(--orange)}
+.subtitle{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.headmeta{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-end}
+.headmeta .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 2px}
+.headmeta .val{margin:0;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.badge-print{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font:600 12px 'Inter',sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.badge-print:hover{border-color:var(--blue);color:var(--blue)}
+.accentbar{height:4px;background:linear-gradient(90deg,#22D3EE 0%,#3B82F6 35%,var(--blue) 62%,#8B5CF6 100%)}
+
+/* ---------- filters ---------- */
+.filterbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(11,22,56,.04)}
+.filterbar-in{max-width:1440px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fgroup{display:flex;flex-direction:column;gap:2px}
+.fgroup label{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+select{
+  appearance:none;background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235A6785'/%3E%3C/svg%3E") no-repeat right 9px center;
+  border:1px solid var(--line);border-radius:9px;padding:6px 26px 6px 9px;font:500 12px 'Inter',sans-serif;color:var(--ink);max-width:168px;cursor:pointer;
+}
+select:hover{border-color:#B9C4DC}
+select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select.on{border-color:var(--blue);background-color:#F2F5FF;font-weight:700;color:var(--blue)}
+.resetbtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font:600 12px 'Inter',sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.resetbtn:hover{border-color:#DC2626;color:#DC2626}
+.chiprow{max-width:1440px;margin:0 auto;padding:0 20px 9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chiprow:empty{display:none}
+.chiprow .chiplabel{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1px solid #D3DCFF;color:#1B2F8A;border-radius:999px;padding:3px 5px 3px 10px;font-size:11.5px;font-weight:600}
+.chip b{font-weight:800}
+.chip button{border:0;background:#fff;color:#1B2F8A;width:16px;height:16px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.chip button:hover{background:#DC2626;color:#fff}
+.chip-clear{border:0;background:none;color:var(--blue);font:700 11.5px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;padding:3px 4px}
+
+/* ---------- tabs ---------- */
+.tabs{max-width:1440px;margin:14px auto 0;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font:600 12.5px 'Inter',sans-serif;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center;transition:.15s}
+.tab .num{width:18px;height:18px;border-radius:6px;background:#EEF2FF;color:var(--blue);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.tab:hover{border-color:#B9C4DC}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,55,255,.24)}
+.tab[aria-selected="true"] .num{background:rgba(255,255,255,.22);color:#fff}
+
+/* ---------- page / cards ---------- */
+.page-panel{display:none;animation:fade .25s ease}
+.page-panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sectionband{background:linear-gradient(100deg,var(--blue) 0%,#2A46F0 55%,#4C3BE8 100%);color:#fff;border-radius:12px;padding:13px 18px;margin:14px 0 14px;display:flex;gap:16px;align-items:center;box-shadow:0 6px 18px rgba(21,55,255,.18)}
+.sectionband h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.2px}
+
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px 11px;min-width:0}
+.card-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:2px}
+.card h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.1px}
+.card .cardsub{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+.card .explain{font-size:11px;color:var(--muted);margin:0 0 8px}
+.explain em{font-style:normal;color:var(--ink);font-weight:600}
+.chartbox{position:relative;width:100%}
+.sparkbox{position:relative;width:100%;height:30px;margin-top:6px}
+
+/* KPI */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:11px 13px 7px;min-width:0;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--k,var(--blue))}
+.kpi .k-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k-val{font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:2px;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi .k-sub{font-size:11px;color:var(--muted);margin-top:1px;display:flex;gap:4px;align-items:center;min-height:16px}
+.kpi .up{color:#0F8A43;font-weight:700}.kpi .down{color:#C81E1E;font-weight:700}
+.kpi .k-note{font-size:10.5px;color:#7C88A3;margin-top:2px}
+
+/* insight */
+.insight{background:linear-gradient(180deg,#F7F9FF,#FFFFFF);border:1px solid #D9E1FA;border-left:4px solid var(--blue);border-radius:12px;padding:11px 14px;margin-top:12px}
+.insight h4{margin:0 0 3px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);font-weight:800}
+.insight p{margin:0;font-size:12.5px;color:var(--ink)}
+.insight strong{color:var(--navy)}
+.insight .orange{color:#B45309;font-weight:700}
+
+/* toggles */
+.seg{display:inline-flex;background:#F2F5FB;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:4px 9px;font:600 11px 'Inter',sans-serif;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(11,22,56,.14)}
+.checklabel{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);font-weight:600;cursor:pointer}
+
+/* table */
+table.data{width:100%;border-collapse:collapse;font-size:11.5px}
+table.data th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data td{padding:4px 6px;border-bottom:1px solid #F0F3F9;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+table.data tr:last-child td{border-bottom:0}
+table.data td:first-child{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--navy)}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700}
+.pill.warn{background:#FFF4E0;color:#9A5B00}.pill.bad{background:#FEE9E9;color:#B01818}.pill.ok{background:#E7F6EC;color:#0F7A3D}
+
+/* callout */
+.callout{display:flex;flex-direction:column;justify-content:center;gap:4px;background:linear-gradient(135deg,#FFF7EA,#FFFFFF);border:1px solid #FFE0B0;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.callout .big{font-size:28px;font-weight:800;letter-spacing:-.8px;color:#B45309;font-variant-numeric:tabular-nums}
+.callout .cap{font-size:11.5px;color:#7A5A18;font-weight:600}
+.callout .split{display:flex;gap:16px;margin-top:6px;flex-wrap:wrap}
+.callout .split div{font-size:11px;color:#7A5A18}
+.callout .split b{display:block;font-size:13px;color:#5C3E00}
+
+.empty{display:none;text-align:center;color:var(--muted);padding:22px 10px;font-size:12.5px}
+.empty.show{display:block}
+.dimmed{opacity:.45;filter:grayscale(.35)}
+
+.legend-note{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:6px}
+.legend-note i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+
+.foot{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:11px;color:var(--muted)}
+.foot b{color:var(--ink)}
+.foot .check{display:inline-flex;align-items:center;gap:5px}
+.foot .check::before{content:"";width:7px;height:7px;border-radius:50%;background:#16A34A}
+
+.hint{font-size:10.5px;color:#7C88A3;margin-top:6px}
+body.nodata .chartbox canvas{visibility:hidden}
+body.nodata .chartbox::after{content:"No data for this selection — remove a filter";position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.86);color:#5A6785;font-size:12px;font-weight:600;border-radius:8px;border:1px dashed #D3DCFF}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;font-size:10.5px}
+  .no-print{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .page-panel{display:block!important;break-after:page;page-break-after:always}
+  .page-panel:last-of-type{break-after:auto;page-break-after:auto}
+  .card,.kpi,.insight,.callout,.sectionband{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .sectionband{background:var(--blue)!important;margin:4px 0 6px;padding:6px 10px;border-radius:8px}
+  .sectionband h2{font-size:12px}
+  .eyebrow{display:none}
+  .topbar-in{padding:2px 0 4px;gap:10px}
+  h1{font-size:16px}
+  .logo{height:26px;padding:1px}
+  .subtitle{font-size:9.5px;margin:0}
+  .headmeta .lbl{font-size:7px;margin:0}
+  .headmeta .val{font-size:10px}
+  .headmeta{gap:14px}
+  .accentbar{height:3px}
+  .tabs,.filterbar,.badge-print{display:none!important}
+  .kpi{padding:5px 7px 3px;border-radius:8px}
+  .kpi .k-label{font-size:8px}
+  .kpi .k-val{font-size:15px}
+  .kpi .k-sub,.kpi .k-note{font-size:8px;min-height:0;line-height:1.25}
+  .kpi::before{width:2px}
+  .kpis{margin-bottom:6px;gap:6px}
+  .grid{gap:6px}
+  .card{padding:6px 8px;border-radius:9px}
+  .card h3{font-size:10.5px}
+  .card .cardsub{font-size:8.5px}
+  .card .explain{font-size:8.5px;margin-bottom:2px}
+  .chartbox{height:150px!important}
+  .sparkbox{height:14px}
+  .insight{margin-top:6px;padding:6px 9px;border-radius:8px}
+  .insight h4{font-size:8px;margin-bottom:1px}
+  .insight p{font-size:9px}
+  .callout{padding:8px 10px;border-radius:9px}
+  .callout .cap{font-size:8.5px}
+  .callout .big{font-size:19px}
+  .callout .split{margin-top:2px;gap:10px}
+  .callout .split div{font-size:8px}
+  .callout .split b{font-size:9.5px}
+  .hint{display:none}
+  table.data{font-size:8.5px}
+  table.data th{font-size:7px;padding:2px 4px}
+  table.data td{padding:1px 4px}
+  .pill{font-size:8px;padding:0 5px}
+  .foot{margin-top:6px;padding-top:4px;font-size:7.5px;border-top:1px solid #E3E8F2}
+  #page3 .grid.g2{grid-template-columns:1fr 1fr}
+  #page2 .grid.g2{grid-template-columns:1fr 1fr}
+  .page-panel{zoom:1}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brandblock">
+      <img class="logo" src="__LOGO__" alt="Amazon logo">
+      <div class="brandtext">
+        <h1>Amazon <span class="amz">India</span> Dashboard</h1>
+        <p class="subtitle">Sales, profit, products, orders and regional performance in one place</p>
+      </div>
+    </div>
+    <div class="headmeta">
+      <div>
+        <p class="lbl">Data period</p>
+        <p class="val" id="periodLabel">—</p>
+      </div>
+      <div class="no-print">
+        <button class="badge-print" id="printBtn" type="button">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+  <div class="accentbar"></div>
+</header>
+
+<div class="filterbar no-print">
+  <div class="filterbar-in" id="filters">
+    <div class="fgroup"><label for="fYear">Year</label><select id="fYear" data-dim="year"></select></div>
+    <div class="fgroup"><label for="fMonth">Month</label><select id="fMonth" data-dim="month"></select></div>
+    <div class="fgroup"><label for="fCategory">Category</label><select id="fCategory" data-dim="category"></select></div>
+    <div class="fgroup"><label for="fState">Ship State</label><select id="fState" data-dim="state"></select></div>
+    <div class="fgroup"><label for="fStatus">Order Status</label><select id="fStatus" data-dim="status"></select></div>
+    <div class="fgroup"><label for="fPay">Payment Method</label><select id="fPay" data-dim="pay"></select></div>
+    <div class="fgroup"><label for="fFul">Fulfillment</label><select id="fFul" data-dim="ful"></select></div>
+    <button class="resetbtn" id="resetBtn" type="button">↺ Reset Filters</button>
+  </div>
+  <div class="chiprow" id="chips"></div>
+</div>
+
+<nav class="tabs no-print" role="tablist" aria-label="Dashboard sections">
+  <button class="tab" role="tab" data-page="1" aria-selected="true"><span class="num">1</span>Sales &amp; Profit</button>
+  <button class="tab" role="tab" data-page="2" aria-selected="false"><span class="num">2</span>Category &amp; Products</button>
+  <button class="tab" role="tab" data-page="3" aria-selected="false"><span class="num">3</span>Order Status &amp; Loss</button>
+  <button class="tab" role="tab" data-page="4" aria-selected="false"><span class="num">4</span>Payment, Fulfillment &amp; States</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page-panel active" id="page1" data-page="1" aria-label="Overall sales and profit performance">
+  <div class="sectionband">
+    <h2>Overall Sales &amp; Profit Performance</h2>
+  </div>
+
+  <div class="grid kpis" id="kpiRow1">
+    <div class="kpi" style="--k:#1537FF"><div class="k-label">Total Sales</div><div class="k-val" id="kpi-sales">—</div><div class="k-sub" id="sub-sales"></div><div class="k-note" id="note-sales">All orders, before returns</div><div class="sparkbox"><canvas id="spark-sales"></canvas></div></div>
+    <div class="kpi" style="--k:#16A34A"><div class="k-label">Total Profit</div><div class="k-val" id="kpi-profit">—</div><div class="k-sub" id="sub-profit"></div><div class="k-note" id="note-profit">Money earned after costs</div><div class="sparkbox"><canvas id="spark-profit"></canvas></div></div>
+    <div class="kpi" style="--k:#0891B2"><div class="k-label">Total Orders</div><div class="k-val" id="kpi-orders">—</div><div class="k-sub" id="sub-orders"></div><div class="k-note">One row = one order</div><div class="sparkbox"><canvas id="spark-orders"></canvas></div></div>
+    <div class="kpi" style="--k:#8B5CF6"><div class="k-label">Units Sold</div><div class="k-val" id="kpi-units">—</div><div class="k-sub" id="sub-units"></div><div class="k-note">Items across all orders</div><div class="sparkbox"><canvas id="spark-units"></canvas></div></div>
+    <div class="kpi" style="--k:#DB2777"><div class="k-label">Average Order Value</div><div class="k-val" id="kpi-aov">—</div><div class="k-sub" id="sub-aov"></div><div class="k-note">Sales ÷ Orders</div><div class="sparkbox"><canvas id="spark-aov"></canvas></div></div>
+    <div class="kpi" style="--k:#FF9900"><div class="k-label">Profit Margin</div><div class="k-val" id="kpi-margin">—</div><div class="k-sub" id="sub-margin"></div><div class="k-note">Profit ÷ Sales</div><div class="sparkbox"><canvas id="spark-margin"></canvas></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Monthly Sales &amp; Profit Trend</h3>
+        <p class="cardsub">How money earned and profit moved month by month</p>
+      </div>
+      <label class="checklabel no-print"><input type="checkbox" id="marginToggle"> Show Profit Margin % line</label>
+    </div>
+    <p class="explain">Bars = <em>sales</em> (money billed). Line = <em>profit</em> (money earned after costs). Click a month to filter the whole dashboard to it.</p>
+    <div class="chartbox" style="height:300px"><canvas id="trendChart"></canvas></div>
+    <div class="empty" id="empty1">No data for this selection. Remove a filter to see results.</div>
+  </div>
+
+  <div class="insight"><h4>What this means</h4><p id="insight1">—</p></div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page-panel" id="page2" data-page="2" aria-label="Category and product performance">
+  <div class="sectionband">
+    <h2>Category &amp; Product Performance</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Category Performance</h3>
+        <p class="cardsub">Highest to lowest, for the measure you pick</p>
+      </div>
+      <div class="seg no-print" id="catSeg" role="group" aria-label="Category measure">
+        <button data-metric="sales" aria-pressed="true">Sales</button>
+        <button data-metric="profit" aria-pressed="false">Profit</button>
+        <button data-metric="units" aria-pressed="false">Units Sold</button>
+      </div>
+    </div>
+    <p class="explain" id="catExplain">Which categories earn the most money. Click a bar to filter the dashboard.</p>
+    <div class="chartbox" style="height:250px"><canvas id="catChart"></canvas></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>Top 10 Products by Sales</h3>
+        <p class="cardsub">The single products that bring in the most money</p>
+      </div></div>
+      <p class="explain">Hover a bar for profit and margin. Click a bar to filter to that product's category.</p>
+      <div class="chartbox" style="height:340px"><canvas id="prodChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>Top 10 Products — Detail</h3>
+        <p class="cardsub">Sales, profit and margin for the same ten products</p>
+      </div></div>
+      <p class="explain">Margin = profit ÷ sales. Low margin (under 15%) is flagged.</p>
+      <div style="max-height:340px;overflow:auto"><table class="data" id="prodTable"><thead><tr><th>Product</th><th>Sales</th><th>Profit</th><th>Margin</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="insight"><h4>What this means</h4><p id="insight2">—</p></div>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page-panel" id="page3" data-page="3" aria-label="Order status and revenue loss">
+  <div class="sectionband">
+    <h2>Order Status &amp; Revenue Loss</h2>
+  </div>
+
+  <div class="grid kpis" id="kpiRow3">
+    <div class="kpi" style="--k:#16A34A"><div class="k-label">Delivered Orders</div><div class="k-val" id="k3-delivered">—</div><div class="k-sub" id="s3-delivered"></div><div class="k-note">Completed and paid</div></div>
+    <div class="kpi" style="--k:#2563EB"><div class="k-label">Shipped Orders</div><div class="k-val" id="k3-shipped">—</div><div class="k-sub" id="s3-shipped"></div><div class="k-note">On the way to the customer</div></div>
+    <div class="kpi" style="--k:#F59E0B"><div class="k-label">Returned Orders</div><div class="k-val" id="k3-returned">—</div><div class="k-sub" id="s3-returned"></div><div class="k-note">Came back, profit lost</div></div>
+    <div class="kpi" style="--k:#DC2626"><div class="k-label">Cancelled Orders</div><div class="k-val" id="k3-cancelled">—</div><div class="k-sub" id="s3-cancelled"></div><div class="k-note">Never shipped</div></div>
+    <div class="kpi" style="--k:#B45309"><div class="k-label">Return Rate</div><div class="k-val" id="k3-retrate">—</div><div class="k-sub" id="s3-retrate"></div><div class="k-note">Returned ÷ Total Orders</div></div>
+    <div class="kpi" style="--k:#991B1B"><div class="k-label">Cancellation Rate</div><div class="k-val" id="k3-canrate">—</div><div class="k-sub" id="s3-canrate"></div><div class="k-note">Cancelled ÷ Total Orders</div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>Order Status Mix</h3>
+        <p class="cardsub">Share of all orders in each status</p>
+      </div></div>
+      <p class="explain">Click a slice to filter the dashboard to that status. Click it again to clear.</p>
+      <div class="chartbox" style="height:255px"><canvas id="statusChart"></canvas></div>
+    </div>
+    <div class="callout">
+      <div class="cap">Revenue Lost to Returns &amp; Cancellations</div>
+      <div class="big" id="lostVal">—</div>
+      <div class="cap" id="lostPct">—</div>
+      <div class="split">
+        <div>Returned orders<b id="lostRet">—</b></div>
+        <div>Cancelled orders<b id="lostCan">—</b></div>
+        <div>Share of all orders<b id="lostShare">—</b></div>
+      </div>
+      <div class="hint">These orders still carry a sales value but earned zero profit, so this money is at risk, not yet banked.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="card-head"><div>
+      <h3>Returns &amp; Cancellations by Category</h3>
+      <p class="cardsub">Where orders go wrong, and how much money that puts at risk</p>
+    </div></div>
+    <p class="explain">Bars = order counts. Hover for the loss rate: (returned + cancelled) ÷ orders in that category.</p>
+    <div class="chartbox" style="height:250px"><canvas id="catStatusChart"></canvas></div>
+    <table class="data" id="catStatusTable" style="margin-top:8px">
+      <thead><tr><th>Category</th><th>Orders</th><th>Returned</th><th>Cancelled</th><th>Loss rate</th><th>Revenue at risk</th></tr></thead><tbody></tbody>
+    </table>
+  </div>
+
+  <div class="insight"><h4>What this means</h4><p id="insight3">—</p></div>
+</section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page-panel" id="page4" data-page="4" aria-label="Payment, fulfilment and geographic performance">
+  <div class="sectionband">
+    <h2>Payment, Fulfillment &amp; Geographic Performance</h2>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>Sales &amp; Profit by Payment Method</h3>
+        <p class="cardsub">How customers pay, and what each way earns us</p>
+      </div></div>
+      <p class="explain">Bars pair money billed with money earned after costs. Click to filter.</p>
+      <div class="chartbox" style="height:250px"><canvas id="payChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div>
+        <h3>Sales &amp; Profit by Fulfillment Method</h3>
+        <p class="cardsub">Amazon (FBA), Seller Flex and Merchant (FBM) compared</p>
+      </div></div>
+      <p class="explain">Which shipping channel brings in money and which keeps more of it.</p>
+      <div class="chartbox" style="height:250px"><canvas id="fulChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="card-head">
+      <div>
+        <h3>State-wise Performance</h3>
+        <p class="cardsub">Ranked states for the measure you pick</p>
+      </div>
+      <div class="seg no-print" id="stateSeg" role="group" aria-label="State measure">
+        <button data-metric="sales" aria-pressed="true">Sales</button>
+        <button data-metric="profit" aria-pressed="false">Profit</button>
+        <button data-metric="orders" aria-pressed="false">Orders</button>
+      </div>
+    </div>
+    <p class="explain" id="stateExplain">Which states bring in the most money. Click a state to filter the dashboard.</p>
+    <div class="chartbox" style="height:300px"><canvas id="stateChart"></canvas></div>
+  </div>
+
+  <div class="insight"><h4>What this means</h4><p id="insight4">—</p></div>
+</section>
+
+<div class="foot">
+  <div class="check"><span><b>Data check:</b> <span id="rowCheck">—</span> order rows loaded · Order_ID is unique · totals below the charts come from these rows only.</span></div>
+</div>
+</div>
+
+<script>__CHARTJS__</script>
+<script>
+/* =========================================================
+   DATA (embedded so the file works offline)
+   ========================================================= */
+const DATA = __DATA__;
+const M = DATA.meta;
+const BASE = Date.UTC(2024, 0, 1);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const ORDERS = DATA.rows.map(r => {
+  const date = new Date(BASE + r[0] * 86400000);
+  return {
+    date, y: date.getUTCFullYear(), m: date.getUTCMonth(),
+    ym: date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0'),
+    cat: M.categories[r[1]].name, prod: M.products[r[2]],
+    qty: r[3], price: r[4], disc: r[5], sales: r[6], profit: r[7],
+    pay: M.payments[r[8]], ful: M.fulfillments[r[9]],
+    state: M.states[r[10]], status: M.statuses[r[11]],
+  };
+});
+
+/* =========================================================
+   FORMAT (Indian style)
+   ========================================================= */
+function trim2(v) {
+  let s = (Math.round(v * 100) / 100).toFixed(2);
+  s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s;
+}
+function inr(n) {                       // compact money: ₹15.58 Cr / ₹33.2 L / ₹15,579
+  const a = Math.abs(n);
+  if (a >= 1e7) return '₹' + trim2(n / 1e7) + ' Cr';
+  if (a >= 1e5) return '₹' + trim2(n / 1e5) + ' L';
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function exact(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function pct(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
+function num(n) { return Math.round(n).toLocaleString('en-IN'); }
+function delta(cur, prev) { return prev > 0 ? (cur - prev) / prev * 100 : null; }
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const F = { year: '', month: '', category: '', state: '', status: '', pay: '', ful: '' };
+const DIM_LABEL = { year: 'Year', month: 'Month', category: 'Category', state: 'State', status: 'Order status', pay: 'Payment', ful: 'Fulfillment' };
+const CAT_COLORS = {};
+M.categories.forEach(c => { CAT_COLORS[c.name] = `var(--c${c.i + 1})`; });
+const CAT_HEX = { 'Electronics & Mobiles': '#1537FF', 'Apparel & Fashion': '#8B5CF6', 'Home & Kitchen': '#0891B2', 'Beauty & Personal Care': '#DB2777', 'Pantry & Groceries': '#059669' };
+const STATUS_HEX = { Delivered: '#16A34A', Shipped: '#2563EB', Returned: '#F59E0B', Cancelled: '#DC2626' };
+
+let catMetric = 'sales';
+let stateMetric = 'sales';
+let showMargin = false;
+const charts = {};
+const built = { 1: false, 2: false, 3: false, 4: false };
+
+Chart.defaults.font.family = "'Inter','Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = '#5A6785';
+Chart.defaults.animation.duration = 380;
+Chart.defaults.animation.easing = 'easeOutQuart';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.boxWidth = 7;
+Chart.defaults.plugins.legend.labels.boxHeight = 7;
+Chart.defaults.plugins.legend.labels.padding = 12;
+
+/* =========================================================
+   AGGREGATION
+   ========================================================= */
+function matches(o) {
+  return (!F.year || o.y === +F.year) && (!F.month || o.m === (+F.month - 1)) &&
+    (!F.category || o.cat === F.category) && (!F.state || o.state === F.state) &&
+    (!F.status || o.status === F.status) && (!F.pay || o.pay === F.pay) && (!F.ful || o.ful === F.ful);
+}
+function filtered() { return ORDERS.filter(matches); }
+
+function blank() {
+  return { sales: 0, profit: 0, orders: 0, units: 0, delivered: 0, shipped: 0, returned: 0, cancelled: 0, lost: 0, retSales: 0, canSales: 0 };
+}
+function add(a, o) {
+  a.sales += o.sales; a.profit += o.profit; a.orders++; a.units += o.qty;
+  if (o.status === 'Delivered') a.delivered++;
+  else if (o.status === 'Shipped') a.shipped++;
+  else if (o.status === 'Returned') { a.returned++; a.lost += o.sales; a.retSales += o.sales; }
+  else { a.cancelled++; a.lost += o.sales; a.canSales += o.sales; }
+  return a;
+}
+function agg(rows) { const a = blank(); for (const o of rows) add(a, o); return a; }
+function byKey(rows, keyFn) {
+  const m = new Map();
+  for (const o of rows) {
+    const k = keyFn(o);
+    let a = m.get(k); if (!a) { a = blank(); m.set(k, a); }
+    add(a, o);
+  }
+  return m;
+}
+const aov = a => a.orders ? a.sales / a.orders : 0;
+const margin = a => a.sales ? a.profit / a.sales * 100 : 0;
+const retRate = a => a.orders ? a.returned / a.orders * 100 : 0;
+const canRate = a => a.orders ? a.cancelled / a.orders * 100 : 0;
+
+/* period months, continuous */
+function monthRange(rows) {
+  if (!rows.length) return [];
+  let lo = null, hi = null;
+  for (const o of rows) {
+    const v = o.y * 12 + o.m;
+    if (lo === null || v < lo) lo = v;
+    if (hi === null || v > hi) hi = v;
+  }
+  const out = [];
+  for (let v = lo; v <= hi; v++) out.push({ y: Math.floor(v / 12), m: v % 12, key: Math.floor(v / 12) + '-' + String(v % 12 + 1).padStart(2, '0') });
+  return out;
+}
+
+/* =========================================================
+   SMALL HELPERS
+   ========================================================= */
+function defer(fn) { setTimeout(fn, 0); }
+function mk(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+  charts[id] = new Chart(el, cfg);
+  return charts[id];
+}
+function setSeg(container, value) {
+  container.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.metric === value)));
+}
+function tooltipMoney(ctx) {
+  return exact(ctx.parsed.y ?? ctx.parsed.x ?? ctx.parsed.r ?? 0);
+}
+
+/* generic value axis for money */
+function moneyTicks() {
+  return { callback: v => inr(v), maxTicksLimit: 6, color: '#7C88A3' };
+}
+function countTicks() {
+  return { callback: v => num(v), maxTicksLimit: 6, color: '#7C88A3' };
+}
+const gridStyle = { color: 'rgba(11,22,56,.06)', drawTicks: false };
+
+/* =========================================================
+   FILTER UI
+   ========================================================= */
+const FILTERS = [
+  { id: 'fYear', dim: 'year', label: 'All years', opts: [...new Set(ORDERS.map(o => o.y))].sort().map(y => ({ v: String(y), t: y === 2026 ? '2026 (Jan–Aug)' : String(y) })) },
+  { id: 'fMonth', dim: 'month', label: 'All months', opts: MONTH_FULL.map((t, i) => ({ v: String(i + 1), t })) },
+  { id: 'fCategory', dim: 'category', label: 'All categories', opts: M.categories.map(c => ({ v: c.name, t: c.name })) },
+  { id: 'fState', dim: 'state', label: 'All states', opts: M.states.slice().sort().map(s => ({ v: s, t: s })) },
+  { id: 'fStatus', dim: 'status', label: 'All statuses', opts: M.statuses.map(s => ({ v: s, t: s })) },
+  { id: 'fPay', dim: 'pay', label: 'All payment methods', opts: M.payments.map(s => ({ v: s, t: s })) },
+  { id: 'fFul', dim: 'ful', label: 'All fulfillment', opts: M.fulfillments.map(s => ({ v: s, t: s })) },
+];
+
+function buildFilterUI() {
+  FILTERS.forEach(f => {
+    const sel = document.getElementById(f.id);
+    sel.innerHTML = `<option value="">${f.label}</option>` + f.opts.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+    sel.addEventListener('change', () => setFilter(f.dim, sel.value));
+  });
+}
+function setFilter(dim, value) {
+  F[dim] = value || '';
+  syncFilterUI();
+  renderAll();
+}
+function toggleFilter(dim, value) {
+  F[dim] = F[dim] === value ? '' : value;
+  syncFilterUI();
+  renderAll();
+}
+function syncFilterUI() {
+  FILTERS.forEach(f => {
+    const sel = document.getElementById(f.id);
+    sel.value = F[f.dim];
+    sel.classList.toggle('on', !!F[f.dim]);
+  });
+  const chips = document.getElementById('chips');
+  const active = FILTERS.filter(f => F[f.dim]);
+  chips.innerHTML = active.length
+    ? '<span class="chiplabel">Active filters</span>' + active.map(f => {
+        const opt = f.opts.find(o => o.v === F[f.dim]);
+        return `<span class="chip"><b>${DIM_LABEL[f.dim]}:</b> ${opt ? opt.t : F[f.dim]}<button type="button" data-dim="${f.dim}" aria-label="Remove ${f.dim} filter">×</button></span>`;
+      }).join('') + '<button class="chip-clear" type="button" id="chipClear">Clear all</button>'
+    : '';
+  chips.querySelectorAll('.chip button').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.dim, '')));
+  const cc = document.getElementById('chipClear');
+  if (cc) cc.addEventListener('click', resetFilters);
+}
+function resetFilters() {
+  Object.keys(F).forEach(k => F[k] = '');
+  syncFilterUI();
+  renderAll();
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function renderAll() {
+  const rows = filtered();
+  const a = agg(rows);
+  document.getElementById('rowCheck').textContent = num(a.orders);
+  if (!rows.length) {
+    document.querySelectorAll('.empty').forEach(e => e.classList.add('show'));
+  } else {
+    document.querySelectorAll('.empty').forEach(e => e.classList.remove('show'));
+  }
+  if (!rows.length) {
+    document.body.classList.add('nodata');
+  } else {
+    document.body.classList.remove('nodata');
+  }
+  if (built[1]) renderPage1(rows, a);
+  if (built[2]) renderPage2(rows, a);
+  if (built[3]) renderPage3(rows, a);
+  if (built[4]) renderPage4(rows, a);
+}
+
+/* ---------- shared KPI + sparkline ---------- */
+function spark(id, series, color) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  mk(id, {
+    type: 'line',
+    data: { labels: series.map((_, i) => i), datasets: [{ data: series, borderColor: color, backgroundColor: color + '22', borderWidth: 1.6, pointRadius: 0, fill: true, tension: .35 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false, beginAtZero: false } },
+      elements: { line: { capBezierPoints: true } },
+    },
+  });
+}
+function setKpi(key, value, subHtml, note) {
+  const v = document.getElementById('kpi-' + key);
+  if (v) v.textContent = value;
+  const s = document.getElementById('sub-' + key);
+  if (s) s.innerHTML = subHtml || '';
+  if (note) { const n = document.getElementById('note-' + key); if (n) n.textContent = note; }
+}
+function arrowPts(d) {
+  const sym = d > 0 ? '▲' : d < 0 ? '▼' : '■';
+  const cls = Math.abs(d) < 0.05 ? '' : (d > 0 ? 'up' : 'down');
+  return `<span class="${cls}">${sym} ${Math.abs(d).toFixed(1)} pts</span> <span style="color:#7C88A3">vs 1st half</span>`;
+}
+function arrow(d, invert) {
+  if (d === null || !isFinite(d)) return '';
+  const good = invert ? d < 0 : d > 0;
+  const cls = Math.abs(d) < 0.05 ? '' : (good ? 'up' : 'down');
+  const sym = d > 0 ? '▲' : d < 0 ? '▼' : '■';
+  return `<span class="${cls}">${sym} ${Math.abs(d).toFixed(1)}%</span> <span style="color:#7C88A3">vs 1st half</span>`;
+}
+
+/* =========================================================
+   PAGE 1
+   ========================================================= */
+function renderPage1(rows, a) {
+  // months
+  const range = monthRange(rows);
+  const months = range.map(r => ({ ...r, label: MONTHS[r.m] + ' ' + String(r.y).slice(2), labelFull: MONTH_FULL[r.m] + ' ' + r.y }));
+  const monthly = byKey(rows, o => o.y * 12 + o.m);
+
+  const salesSeries = [], profitSeries = [], marginSeries = [], ordersSeries = [], unitsSeries = [], aovSeries = [];
+  range.forEach(r => {
+    const x = monthly.get(r.y * 12 + r.m) || blank();
+    salesSeries.push(x.sales); profitSeries.push(x.profit); marginSeries.push(+margin(x).toFixed(2));
+    ordersSeries.push(x.orders); unitsSeries.push(x.units); aovSeries.push(+aov(x).toFixed(2));
+  });
+
+  // headline KPI values
+  setKpi('sales', inr(a.sales), `<span>${exact(a.sales)}</span>`, 'All orders, before returns');
+  setKpi('profit', inr(a.profit), `<span>${exact(a.profit)}</span>`, 'Money earned after costs');
+  setKpi('orders', num(a.orders), `<span>${a.units} units in these orders</span>`, 'One row = one order');
+  setKpi('units', num(a.units), `<span>${(a.units / (a.orders || 1)).toFixed(2)} per order</span>`, 'Items across all orders');
+  setKpi('aov', exact(aov(a)), `<span>Sales ÷ ${num(a.orders)} orders</span>`, 'Average value of one order');
+  setKpi('margin', pct(margin(a)), `<span>${pct(margin(a))} of sales kept</span>`, 'Profit ÷ Sales');
+
+  // half-over-half deltas
+  const half = Math.floor(months.length / 2);
+  const firstKeys = new Set(range.slice(0, half).map(r => r.y * 12 + r.m));
+  const lastKeys = new Set(range.slice(half).map(r => r.y * 12 + r.m));
+  let h1 = blank(), h2 = blank();
+  for (const o of rows) {
+    const k = o.y * 12 + o.m;
+    if (firstKeys.has(k)) add(h1, o); else if (lastKeys.has(k)) add(h2, o);
+  }
+  const hasHalves = half >= 1;
+  if (hasHalves) {
+    const sub = (cur, prev) => arrow(delta(cur, prev));
+    setKpi('sales', inr(a.sales), `${exact(a.sales)}<br>${sub(h2.sales, h1.sales)}`);
+    setKpi('profit', inr(a.profit), `${exact(a.profit)}<br>${sub(h2.profit, h1.profit)}`);
+    setKpi('orders', num(a.orders), sub(h2.orders, h1.orders));
+    setKpi('units', num(a.units), sub(h2.units, h1.units));
+    setKpi('aov', exact(aov(a)), sub(aov(h2), aov(h1)));
+    setKpi('margin', pct(margin(a)), arrowPts(margin(h2) - margin(h1)));
+  }
+
+  if (!rows.length) {
+    ['sales', 'profit', 'orders', 'units', 'aov', 'margin'].forEach(k => {
+      const v = document.getElementById('kpi-' + k); if (v) v.textContent = '—';
+      const s = document.getElementById('sub-' + k); if (s) s.innerHTML = '';
+    });
+  }
+  spark('spark-sales', salesSeries, '#1537FF');
+  spark('spark-profit', profitSeries, '#16A34A');
+  spark('spark-orders', ordersSeries, '#0891B2');
+  spark('spark-units', unitsSeries, '#8B5CF6');
+  spark('spark-aov', aovSeries, '#DB2777');
+  spark('spark-margin', marginSeries, '#FF9900');
+
+  // trend chart
+  const datasets = [
+    {
+      type: 'bar', label: 'Sales', data: salesSeries, backgroundColor: 'rgba(21,55,255,.85)',
+      borderRadius: 4, borderSkipped: false, maxBarThickness: 26, order: 2,
+      yAxisID: 'y',
+    },
+    {
+      type: 'line', label: 'Profit', data: profitSeries, borderColor: '#0F8A43', backgroundColor: 'rgba(15,138,67,.12)',
+      borderWidth: 2.2, tension: .32, pointRadius: 0, pointHoverRadius: 4, fill: true, yAxisID: 'y', order: 1,
+    },
+  ];
+  if (showMargin) datasets.push({
+    type: 'line', label: 'Profit margin %', data: marginSeries, borderColor: '#FF9900', borderWidth: 2,
+    borderDash: [4, 3], tension: .3, pointRadius: 0, pointHoverRadius: 4, fill: false, yAxisID: 'y2', order: 0,
+  });
+
+  mk('trendChart', {
+    type: 'bar',
+    data: { labels: months.map(m => m.label), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      layout: { padding: { top: 4 } },
+      onClick: (e, els) => {
+        if (!els.length) return;
+        const mm = months[els[0].index];
+        if (!mm) return;
+        defer(() => {
+          if (F.year === String(mm.y) && F.month === String(mm.m + 1)) { F.year = ''; F.month = ''; }
+          else { F.year = String(mm.y); F.month = String(mm.m + 1); }
+          syncFilterUI(); renderAll();
+        });
+      },
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8, titleFont: { size: 12, weight: '700' }, bodyFont: { size: 11.5 },
+          callbacks: {
+            title: items => months[items[0].dataIndex].labelFull,
+            label: c => {
+              if (c.dataset.yAxisID === 'y2') return ' Profit margin: ' + c.parsed.y.toFixed(1) + '%';
+              const m = monthly.get(range[c.dataIndex].y * 12 + range[c.dataIndex].m) || blank();
+              if (c.dataset.label === 'Sales') return ' Sales: ' + exact(c.parsed.y) + '  (' + num(m.orders) + ' orders)';
+              return ' Profit: ' + exact(c.parsed.y) + '  (margin ' + pct(margin(m)) + ')';
+            },
+            afterBody: items => {
+              const r = range[items[0].dataIndex];
+              const m = monthly.get(r.y * 12 + r.m) || blank();
+              return ['', ' Share of period sales: ' + pct(a.sales ? m.sales / a.sales * 100 : 0),
+                ' AOV: ' + exact(aov(m)), ' Returns + cancels: ' + num(m.returned + m.cancelled)];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 14, color: '#7C88A3' }, border: { color: '#E3E8F2' } },
+        y: { beginAtZero: true, grid: gridStyle, ticks: moneyTicks(), border: { display: false }, title: { display: true, text: 'Money (₹)', color: '#9AA5BD', font: { size: 10 } } },
+        y2: { display: showMargin, position: 'right', beginAtZero: true, grid: { display: false }, ticks: { callback: v => v + '%', color: '#B45309', maxTicksLimit: 5 }, border: { display: false } },
+      },
+    },
+  });
+
+  // insight
+  if (!rows.length) { document.getElementById('insight1').textContent = 'No data for this selection. Remove a filter to see results.'; return; }
+  let peak = range[0], peakV = -1;
+  range.forEach(r => { const x = monthly.get(r.y * 12 + r.m) || blank(); if (x.sales > peakV) { peakV = x.sales; peak = r; } });
+  const dir = margin(h2) >= margin(h1) ? 'up' : 'down';
+  const diff = Math.abs(margin(h2) - margin(h1));
+  const bestProfit = range.reduce((best, r) => {
+    const x = monthly.get(r.y * 12 + r.m) || blank();
+    return x.profit > best.v ? { r, v: x.profit } : best;
+  }, { r: range[0], v: -1 });
+
+  document.getElementById('insight1').innerHTML =
+    `Sales were highest in <strong>${MONTH_FULL[peak.m]} ${peak.y}</strong> at <strong>${inr(peakV)}</strong> ` +
+    `(${pct(a.sales ? peakV / a.sales * 100 : 0)} of all sales in this view). ` +
+    `Profit margin is <strong>${dir} ${diff.toFixed(1)} points</strong> in the second half of the period compared with the first half ` +
+    `(${pct(margin(h1))} → ${pct(margin(h2))}). ` +
+    (dir === 'down'
+      ? `That is about <span class="orange">${inr(Math.abs(margin(h1) - margin(h2)) / 100 * h2.sales)}</span> of profit given away in the recent months. `
+      : `The business is keeping more of every rupee it earns. `) +
+    `Strongest profit month: <strong>${MONTH_FULL[bestProfit.r.m]} ${bestProfit.r.y}</strong> (${inr(bestProfit.v)}). ` +
+    `Revenue at risk from returns and cancellations in this view: <strong>${inr(a.lost)}</strong>.`;
+}
+
+/* =========================================================
+   PAGE 2
+   ========================================================= */
+function renderPage2(rows, a) {
+  const cats = M.categories.map(c => ({ c }));
+  const cmap = byKey(rows, o => o.cat);
+  const catRows = M.categories.map(c => ({ name: c.name, i: c.i, a: cmap.get(c.name) || blank() }));
+  const val = c => catMetric === 'sales' ? c.a.sales : catMetric === 'profit' ? c.a.profit : c.a.units;
+  catRows.sort((x, y) => val(y) - val(x));
+  catRows.forEach(c => c.v = val(c));
+
+  const metricWord = catMetric === 'sales' ? 'sales' : catMetric === 'profit' ? 'profit' : 'units sold';
+  const yFmt = catMetric === 'units' ? countTicks() : moneyTicks();
+  document.getElementById('catExplain').innerHTML =
+    `Which categories earn the most ${metricWord}. Click a bar to filter the dashboard to that category.`;
+
+  mk('catChart', {
+    type: 'bar',
+    data: {
+      labels: catRows.map(c => c.name),
+      datasets: [{
+        label: catMetric === 'units' ? 'Units sold' : catMetric === 'profit' ? 'Profit' : 'Sales',
+        data: catRows.map(c => c.v),
+        backgroundColor: catRows.map(c => CAT_HEX[c.name]),
+        borderRadius: 5, borderSkipped: false, maxBarThickness: 54,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = catRows[els[0].index].name; defer(() => toggleFilter('category', v)); } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            label: c => {
+              const x = catRows[c.dataIndex].a;
+              const v = catMetric === 'units' ? num(x.units) + ' units' : exact(c.parsed.y);
+              return ' ' + (catMetric === 'units' ? 'Units: ' + v : (catMetric === 'profit' ? 'Profit: ' : 'Sales: ') + v);
+            },
+            afterBody: c => {
+              const x = catRows[c[0].dataIndex].a;
+              return [' Orders: ' + num(x.orders), ' Profit: ' + exact(x.profit), ' Margin: ' + pct(margin(x)),
+                ' Share of these sales: ' + pct(a.sales ? x.sales / a.sales * 100 : 0)];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10.5 }, maxRotation: 0, autoSkip: false, callback: function (v) { const l = this.getLabelForValue(v); return l.split(' & '); } }, border: { color: '#E3E8F2' } },
+        y: { beginAtZero: true, grid: gridStyle, ticks: yFmt, border: { display: false } },
+      },
+    },
+  });
+
+  // products
+  const pmap = byKey(rows, o => o.prod);
+  const prodRows = M.products.map(p => ({ name: p, a: pmap.get(p) || blank(), cat: (ORDERS.find(o => o.prod === p) || {}).cat }));
+  prodRows.sort((x, y) => y.a.sales - x.a.sales);
+  const top = prodRows.slice(0, 10);
+
+  mk('prodChart', {
+    type: 'bar',
+    data: {
+      labels: top.map(p => p.name),
+      datasets: [{
+        label: 'Sales', data: top.map(p => p.a.sales),
+        backgroundColor: top.map(p => CAT_HEX[p.cat] || '#1537FF'),
+        borderRadius: 4, borderSkipped: false, maxBarThickness: 20,
+      }],
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = top[els[0].index].cat; defer(() => toggleFilter('category', v)); } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            title: c => top[c[0].dataIndex].name,
+            label: c => { const x = top[c.dataIndex].a; return ' Sales: ' + exact(x.sales); },
+            afterBody: c => {
+              const x = top[c.dataIndex].a;
+              return [' Profit: ' + exact(x.profit), ' Margin: ' + pct(margin(x)), ' Units: ' + num(x.units),
+                ' Category: ' + top[c[0].dataIndex].cat, ' Share of sales: ' + pct(a.sales ? x.sales / a.sales * 100 : 0)];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { beginAtZero: true, grid: gridStyle, ticks: moneyTicks(), border: { display: false } },
+        y: { grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10 }, crossAlign: 'far', autoSkip: false }, border: { color: '#E3E8F2' } },
+      },
+    },
+  });
+
+  const tb = document.querySelector('#prodTable tbody');
+  tb.innerHTML = top.map(p => {
+    const m = margin(p.a);
+    const cls = m < 15 ? 'bad' : m < 18 ? 'warn' : 'ok';
+    return `<tr><td title="${p.name}">${p.name}</td><td>${inr(p.a.sales)}</td><td>${inr(p.a.profit)}</td><td><span class="pill ${cls}">${pct(m)}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:#7C88A3">No data for this selection.</td></tr>';
+
+  // insight
+  if (!rows.length) { document.getElementById('insight2').textContent = 'No data for this selection. Remove a filter to see results.'; return; }
+  const topCat = catRows.slice().sort((x, y) => y.a.sales - x.a.sales)[0];
+  const lowMargin = catRows.filter(c => c.a.orders > 0).slice().sort((x, y) => margin(x.a) - margin(y.a))[0];
+  const medSales = prodRows.map(p => p.a.sales).sort((x, y) => x - y)[Math.floor(prodRows.length / 2)] || 0;
+  const attention = prodRows.filter(p => p.a.orders > 0 && (margin(p.a) < 15 || p.a.sales < medSales))
+    .sort((x, y) => margin(x.a) - margin(y.a)).slice(0, 3);
+
+  document.getElementById('insight2').innerHTML =
+    `<strong>${topCat.name}</strong> is the biggest category with <strong>${inr(topCat.a.sales)}</strong> ` +
+    `(${pct(a.sales ? topCat.a.sales / a.sales * 100 : 0)} of sales) and ${num(topCat.a.orders)} orders. ` +
+    `<strong>${lowMargin.name}</strong> has the lowest margin at <strong>${pct(margin(lowMargin.a))}</strong> ` +
+    `(profit ${exact(lowMargin.a.profit)} on sales of ${inr(lowMargin.a.sales)}). ` +
+    (attention.length
+      ? `Products that need attention: ${attention.map(p => `<strong>${p.name}</strong> (${pct(margin(p.a))} margin, ${inr(p.a.sales)} sales)`).join(', ')}. `
+      : '') +
+    `<span style="color:#7C88A3">Rule for "needs attention": margin under 15%, or sales below the median product (${inr(medSales)}).</span>`;
+}
+
+/* =========================================================
+   PAGE 3
+   ========================================================= */
+function renderPage3(rows, a) {
+  const set3 = (id, val, sub) => {
+    const v = document.getElementById(id); if (v) v.textContent = val;
+    const s = document.getElementById('s3-' + id.replace('k3-', '')); if (s && sub !== undefined) s.innerHTML = sub;
+  };
+  set3('k3-delivered', num(a.delivered), pct(a.orders ? a.delivered / a.orders * 100 : 0) + ' of orders');
+  set3('k3-shipped', num(a.shipped), pct(a.orders ? a.shipped / a.orders * 100 : 0) + ' of orders');
+  set3('k3-returned', num(a.returned), inr(a.retSales) + ' at risk');
+  set3('k3-cancelled', num(a.cancelled), inr(a.canSales) + ' at risk');
+  set3('k3-retrate', pct(retRate(a)), `${num(a.returned)} of ${num(a.orders)} orders`);
+  set3('k3-canrate', pct(canRate(a)), `${num(a.cancelled)} of ${num(a.orders)} orders`);
+
+  if (!rows.length) {
+    ['delivered', 'shipped', 'returned', 'cancelled', 'retrate', 'canrate'].forEach(k => {
+      const v = document.getElementById('k3-' + k); if (v) v.textContent = '—';
+      const s = document.getElementById('s3-' + k); if (s) s.innerHTML = '';
+    });
+    document.getElementById('lostVal').textContent = '—';
+    document.getElementById('lostPct').textContent = 'No data for this selection';
+    document.getElementById('lostRet').textContent = '—';
+    document.getElementById('lostCan').textContent = '—';
+    document.getElementById('lostShare').textContent = '—';
+  }
+  if (rows.length) {
+  document.getElementById('lostVal').textContent = inr(a.lost);
+  document.getElementById('lostPct').textContent = exact(a.lost) + ' — ' + pct(a.sales ? a.lost / a.sales * 100 : 0) + ' of total sales in this view';
+  document.getElementById('lostRet').textContent = inr(a.retSales) + ' · ' + num(a.returned) + ' orders';
+  document.getElementById('lostCan').textContent = inr(a.canSales) + ' · ' + num(a.cancelled) + ' orders';
+  document.getElementById('lostShare').textContent = pct(a.orders ? (a.returned + a.cancelled) / a.orders * 100 : 0);
+  }
+
+  // status donut
+  const order = ['Delivered', 'Shipped', 'Returned', 'Cancelled'];
+  const sv = order.map(s => (s === 'Delivered' ? a.delivered : s === 'Shipped' ? a.shipped : s === 'Returned' ? a.returned : a.cancelled));
+  mk('statusChart', {
+    type: 'doughnut',
+    data: {
+      labels: order,
+      datasets: [{ data: sv, backgroundColor: order.map(s => STATUS_HEX[s]), borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      onClick: (e, els) => { if (els.length) { const v = order[els[0].index]; defer(() => toggleFilter('status', v)); } },
+      plugins: {
+        legend: { position: 'right', labels: { generateLabels: chart => chart.data.labels.map((l, i) => ({ text: l + '  ' + num(chart.data.datasets[0].data[i]), fillStyle: chart.data.datasets[0].backgroundColor[i], strokeStyle: '#fff', lineWidth: 1, fontColor: '#1B2947', pointStyle: 'rectRounded', index: i })) } },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            label: c => ' ' + c.label + ': ' + num(c.parsed) + ' orders (' + pct(c.parsed / (a.orders || 1) * 100) + ')',
+            afterBody: c => {
+              const s = order[c[0].dataIndex];
+              const v = s === 'Returned' ? a.retSales : s === 'Cancelled' ? a.canSales : null;
+              return v === null ? [] : [' Revenue at risk: ' + exact(v)];
+            },
+          },
+        },
+      },
+    },
+  });
+
+  // category stacked returns/cancels
+  const cmap = byKey(rows, o => o.cat);
+  const catRows = M.categories.map(c => ({ name: c.name, a: cmap.get(c.name) || blank() })).filter(c => c.a.orders > 0);
+  catRows.sort((x, y) => (y.a.returned + y.a.cancelled) - (x.a.returned + x.a.cancelled));
+
+  mk('catStatusChart', {
+    type: 'bar',
+    data: {
+      labels: catRows.map(c => c.name),
+      datasets: [
+        { label: 'Returned', data: catRows.map(c => c.a.returned), backgroundColor: STATUS_HEX.Returned, borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4 }, maxBarThickness: 46, stack: 's' },
+        { label: 'Cancelled', data: catRows.map(c => c.a.cancelled), backgroundColor: STATUS_HEX.Cancelled, borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }, maxBarThickness: 46, stack: 's' },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = catRows[els[0].index].name; defer(() => toggleFilter('category', v)); } },
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            title: c => catRows[c[0].dataIndex].name,
+            label: c => ' ' + c.dataset.label + ': ' + num(c.parsed.y) + ' orders',
+            afterBody: c => {
+              const x = catRows[c[0].dataIndex].a;
+              return [' Orders in category: ' + num(x.orders),
+                ' Loss rate: ' + pct((x.returned + x.cancelled) / (x.orders || 1) * 100),
+                ' Revenue at risk: ' + exact(x.lost),
+                ' Category margin: ' + pct(margin(x))];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10.5 }, maxRotation: 0, autoSkip: false, callback: function (v) { return this.getLabelForValue(v).split(' & '); } }, border: { color: '#E3E8F2' } },
+        y: { stacked: true, beginAtZero: true, grid: gridStyle, ticks: countTicks(), border: { display: false }, title: { display: true, text: 'Orders', color: '#9AA5BD', font: { size: 10 } } },
+      },
+    },
+  });
+
+  const cst = document.querySelector('#catStatusTable tbody');
+  cst.innerHTML = catRows.map(c => {
+    const rate = (c.a.returned + c.a.cancelled) / (c.a.orders || 1) * 100;
+    const cls = rate > 12 ? 'bad' : rate > 9 ? 'warn' : 'ok';
+    return `<tr><td>${c.name}</td><td>${num(c.a.orders)}</td><td>${num(c.a.returned)}</td><td>${num(c.a.cancelled)}</td><td><span class="pill ${cls}">${pct(rate)}</span></td><td>${inr(c.a.lost)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#7C88A3">No data for this selection.</td></tr>';
+
+  if (!rows.length) { document.getElementById('insight3').textContent = 'No data for this selection. Remove a filter to see results.'; return; }
+  const worst = catRows.slice().sort((x, y) => y.a.lost - x.a.lost)[0];
+  const totalLost = a.lost || 1;
+  document.getElementById('insight3').innerHTML =
+    `<strong>${num(a.delivered)} of ${num(a.orders)} orders (${pct(a.orders ? a.delivered / a.orders * 100 : 0)})</strong> were delivered. ` +
+    `Returns (${pct(retRate(a))}) and cancellations (${pct(canRate(a))}) put <strong>${inr(a.lost)}</strong> of sales at risk — ` +
+    `${pct(a.sales ? a.lost / a.sales * 100 : 0)} of everything billed. ` +
+    `<strong>${worst.name}</strong> loses the most: <strong>${inr(worst.a.lost)}</strong> ` +
+    `(${pct(worst.a.lost / totalLost * 100)} of all lost revenue), with ${num(worst.a.returned + worst.a.cancelled)} bad orders ` +
+    `from ${num(worst.a.orders)}.`;
+}
+
+/* =========================================================
+   PAGE 4
+   ========================================================= */
+function renderPage4(rows, a) {
+  // payment
+  const pmap = byKey(rows, o => o.pay);
+  const pays = M.payments.map(p => ({ name: p, a: pmap.get(p) || blank() })).filter(p => p.a.orders > 0).sort((x, y) => y.a.sales - x.a.sales);
+
+  mk('payChart', {
+    type: 'bar',
+    data: {
+      labels: pays.map(p => p.name),
+      datasets: [
+        { label: 'Sales', data: pays.map(p => p.a.sales), backgroundColor: '#1537FF', borderRadius: 4, maxBarThickness: 22 },
+        { label: 'Profit', data: pays.map(p => p.a.profit), backgroundColor: '#7BE0B0', borderRadius: 4, maxBarThickness: 22 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = pays[els[0].index].name; defer(() => toggleFilter('pay', v)); } },
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            title: c => pays[c[0].dataIndex].name,
+            label: c => ' ' + c.dataset.label + ': ' + exact(c.parsed.y),
+            afterBody: c => {
+              const x = pays[c[0].dataIndex].a;
+              return [' Margin: ' + pct(margin(x)), ' Orders: ' + num(x.orders),
+                ' Share of sales: ' + pct(a.sales ? x.sales / a.sales * 100 : 0),
+                ' AOV: ' + exact(aov(x))];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10 }, maxRotation: 0, autoSkip: false, callback: function (v) { return this.getLabelForValue(v).replace(' (COD)', '\n(COD)').replace('Amazon Pay Later', 'Amazon Pay\nLater').replace('Credit/Debit Card', 'Credit/Debit\nCard'); } }, border: { color: '#E3E8F2' } },
+        y: { beginAtZero: true, grid: gridStyle, ticks: moneyTicks(), border: { display: false } },
+      },
+    },
+  });
+
+  // fulfillment
+  const fmap = byKey(rows, o => o.ful);
+  const fuls = M.fulfillments.map(p => ({ name: p, a: fmap.get(p) || blank() })).filter(p => p.a.orders > 0).sort((x, y) => y.a.sales - x.a.sales);
+  mk('fulChart', {
+    type: 'bar',
+    data: {
+      labels: fuls.map(p => p.name),
+      datasets: [
+        { label: 'Sales', data: fuls.map(p => p.a.sales), backgroundColor: '#8B5CF6', borderRadius: 4, maxBarThickness: 46 },
+        { label: 'Profit', data: fuls.map(p => p.a.profit), backgroundColor: '#7BE0B0', borderRadius: 4, maxBarThickness: 46 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = fuls[els[0].index].name; defer(() => toggleFilter('ful', v)); } },
+      plugins: {
+        legend: { position: 'top', align: 'end' },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            title: c => fuls[c[0].dataIndex].name,
+            label: c => ' ' + c.dataset.label + ': ' + exact(c.parsed.y),
+            afterBody: c => {
+              const x = fuls[c[0].dataIndex].a;
+              return [' Margin: ' + pct(margin(x)), ' Orders: ' + num(x.orders),
+                ' Return + cancel rate: ' + pct((x.returned + x.cancelled) / (x.orders || 1) * 100)];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10.5 } }, border: { color: '#E3E8F2' } },
+        y: { beginAtZero: true, grid: gridStyle, ticks: moneyTicks(), border: { display: false } },
+      },
+    },
+  });
+
+  // states
+  const smap = byKey(rows, o => o.state);
+  const states = M.states.map(s => ({ name: s, a: smap.get(s) || blank() })).filter(s => s.a.orders > 0);
+  const sv = s => stateMetric === 'sales' ? s.a.sales : stateMetric === 'profit' ? s.a.profit : s.a.orders;
+  states.sort((x, y) => sv(y) - sv(x));
+  document.getElementById('stateExplain').innerHTML =
+    `Which states bring in the most ${stateMetric === 'orders' ? 'orders' : stateMetric}. Click a state to filter the dashboard to it.`;
+
+  mk('stateChart', {
+    type: 'bar',
+    data: {
+      labels: states.map(s => s.name),
+      datasets: [{
+        label: stateMetric === 'orders' ? 'Orders' : stateMetric === 'profit' ? 'Profit' : 'Sales',
+        data: states.map(sv),
+        backgroundColor: states.map((s, i) => i < 3 ? '#1537FF' : '#93A2FF'),
+        borderRadius: 4, maxBarThickness: 22,
+      }],
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      onClick: (e, els) => { if (els.length) { const v = states[els[0].index].name; defer(() => toggleFilter('state', v)); } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0B1638', padding: 10, cornerRadius: 8,
+          callbacks: {
+            title: c => states[c[0].dataIndex].name,
+            label: c => ' ' + (stateMetric === 'orders' ? 'Orders: ' + num(c.parsed.x) : exact(c.parsed.x)),
+            afterBody: c => {
+              const x = states[c[0].dataIndex].a;
+              return [' Sales: ' + exact(x.sales), ' Profit: ' + exact(x.profit), ' Margin: ' + pct(margin(x)),
+                ' Orders: ' + num(x.orders), ' AOV: ' + exact(aov(x)),
+                ' Loss rate: ' + pct((x.returned + x.cancelled) / (x.orders || 1) * 100)];
+            },
+          },
+        },
+      },
+      scales: {
+        x: { beginAtZero: true, grid: gridStyle, ticks: stateMetric === 'orders' ? countTicks() : moneyTicks(), border: { display: false } },
+        y: { grid: { display: false }, ticks: { color: '#4A5875', font: { size: 10 }, autoSkip: false }, border: { color: '#E3E8F2' } },
+      },
+    },
+  });
+
+  if (!rows.length) { document.getElementById('insight4').textContent = 'No data for this selection. Remove a filter to see results.'; return; }
+  const bySales = states.slice().sort((x, y) => y.a.sales - x.a.sales);
+  const top3 = bySales.slice(0, 3);
+  const share3 = a.sales ? top3.reduce((s, x) => s + x.a.sales, 0) / a.sales * 100 : 0;
+  const bestPay = pays.slice().sort((x, y) => y.a.sales - x.a.sales)[0];
+  const bestPayMargin = pays.slice().sort((x, y) => margin(y.a) - margin(x.a))[0];
+  const bestFul = fuls.slice().sort((x, y) => y.a.profit - x.a.profit)[0];
+
+  document.getElementById('insight4').innerHTML =
+    `The top 3 states — <strong>${top3.map(s => s.name + ' (' + pct(a.sales ? s.a.sales / a.sales * 100 : 0) + ')').join(', ')}</strong> — ` +
+    `make up <strong>${pct(share3)}</strong> of sales. ` +
+    `<strong>${bestPay.name}</strong> is the biggest payment method with ${inr(bestPay.a.sales)} ` +
+    `(${pct(a.sales ? bestPay.a.sales / a.sales * 100 : 0)} of sales); the best margin is <strong>${bestPayMargin.name}</strong> at ${pct(margin(bestPayMargin.a))}. ` +
+    `<strong>${bestFul.name}</strong> earns the most profit (${inr(bestFul.a.profit)}, margin ${pct(margin(bestFul.a))}).`;
+}
+
+/* =========================================================
+   TABS
+   ========================================================= */
+function showPage(n) {
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.page === String(n))));
+  document.querySelectorAll('.page-panel').forEach(p => p.classList.toggle('active', p.dataset.page === String(n)));
+  const rows = filtered(), a = agg(rows);
+  document.getElementById('rowCheck').textContent = num(a.orders);
+  if (n === 1) { renderPage1(rows, a); built[1] = true; }
+  if (n === 2) { renderPage2(rows, a); built[2] = true; }
+  if (n === 3) { renderPage3(rows, a); built[3] = true; }
+  if (n === 4) { renderPage4(rows, a); built[4] = true; }
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+(function init() {
+  // period label
+  let min = Infinity, max = -Infinity;
+  ORDERS.forEach(o => { const t = o.date.getTime(); if (t < min) min = t; if (t > max) max = t; });
+  const dm = new Date(min), dx = new Date(max);
+  document.getElementById('periodLabel').textContent =
+    dm.getUTCDate() + ' ' + MONTHS[dm.getUTCMonth()] + ' ' + dm.getUTCFullYear() + ' – ' +
+    dx.getUTCDate() + ' ' + MONTHS[dx.getUTCMonth()] + ' ' + dx.getUTCFullYear();
+
+  const note = document.getElementById('sourceNote');
+  if (note) note.textContent = 'Source: Sheet1, Amazon_Sales_Data_India.xlsx · ' + num(ORDERS.length) + ' of 10,000 rows';
+
+  buildFilterUI();
+  syncFilterUI();
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showPage(+t.dataset.page)));
+
+  // reset / print
+  document.getElementById('resetBtn').addEventListener('click', resetFilters);
+  document.getElementById('printBtn').addEventListener('click', () => { preparePrint(); setTimeout(() => window.print(), 60); });
+
+  // margin toggle
+  document.getElementById('marginToggle').addEventListener('change', e => { showMargin = e.target.checked; renderPage1(filtered(), agg(filtered())); });
+
+  // metric switches
+  document.getElementById('catSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    catMetric = b.dataset.metric; setSeg(e.currentTarget, catMetric);
+    renderPage2(filtered(), agg(filtered()));
+  });
+  document.getElementById('stateSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    stateMetric = b.dataset.metric; setSeg(e.currentTarget, stateMetric);
+    renderPage4(filtered(), agg(filtered()));
+  });
+
+  // print: render every page so each tab prints on its own landscape page
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing');
+    document.querySelectorAll('.page-panel').forEach(p => { p.classList.remove('printshow'); p.style.zoom = ''; });
+    const active = document.querySelector('.tab[aria-selected="true"]');
+    showPage(active ? +active.dataset.page : 1);
+  });
+
+  showPage(1);
+})();
+
+function preparePrint() {
+  document.body.classList.add('printing');
+  document.querySelectorAll('.page-panel').forEach(p => { p.classList.add('printshow'); p.style.zoom = ''; });
+  const rows = filtered(), a = agg(rows);
+  renderPage1(rows, a); renderPage2(rows, a); renderPage3(rows, a); renderPage4(rows, a);
+  built[1] = built[2] = built[3] = built[4] = true;
+
+  // Fit each tab on one landscape page: shrink only if the tab is too tall.
+  const head = document.querySelector('.topbar').getBoundingClientRect().height;
+  const avail = 720;
+  let first = true;
+  document.querySelectorAll('.page-panel').forEach(p => {
+    const h = p.getBoundingClientRect().height;
+    const room = first ? avail - head : avail;
+    first = false;
+    if (h > room && h > 0) p.style.zoom = Math.max(0.72, room / h).toFixed(3);
+  });
+
+  Object.values(charts).forEach(c => { try { c.resize(); c.update('none'); } catch (e) { } });
+}
+</script>
+<style>
+body.printing .page-panel{display:block!important}
+</style>
+</body>
+</html>
